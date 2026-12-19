@@ -1,0 +1,39 @@
+name: Build Windows 64-bit EXE
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+
+    steps:
+      - name: Checkout Project
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.8.10
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8.10'
+          architecture: 'x64'
+
+      - name: Verify Python
+        run: |
+          python -c "import struct; print('Python:', struct.calcsize('P') * 8, 'bit')"
+
+      - name: Install Dependencies
+        run: |
+          python -m pip install "pip==24.3.1"
+          python -m pip install -r requirements-win.txt
+          python -m pip install "pyinstaller==5.13.2"
+
+      - name: Build EXE
+        run: |
+          python -m PyInstaller --onefile --windowed --clean --noconfirm --collect-all customtkinter --name MyProgram main.py
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: MyProgram-Windows-x64
+          path: dist/MyProgram.exe
+          if-no-files-found: error
